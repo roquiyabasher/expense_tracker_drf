@@ -1,0 +1,98 @@
+
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from .models import *
+from .serializers import *
+from rest_framework.permissions import IsAuthenticated
+from django.contrib.auth.models import User
+from django.contrib.auth import authenticate, login
+from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework.generics import ListAPIView, ListCreateAPIView, RetrieveUpdateDestroyAPIView
+
+#------------this is for model 1--------------------------------------------------------
+class Registration(APIView):
+    def post(self,request):
+        firstname=request.data.get('firstname')
+        lastname=request.data.get('lastname')
+        email=request.data.get('email')
+        username=request.data.get('username')
+        password=request.data.get('password')
+        CustomUser.objects.create_user(
+        first_name=firstname,
+        last_name=lastname,
+        email=email,
+        username=username,
+        password=password,
+        
+        )
+        return Response("user created")
+
+class Login(APIView):
+    def post(self,request):
+        username=request.data.get('username')
+        password=request.data.get('password')
+        user=authenticate(username=username,password=password)
+        if user:
+            login(request,user)
+            refresh=RefreshToken.for_user(user)
+            return Response({
+                'refresh':str(refresh),
+                'access':str(refresh.access_token),
+                "user_id":user.id,
+                "username":user.username,
+                "password":user.password,
+                "email":user.email,
+            })
+        else:
+            return Response("invalid credentials")  
+
+class getUser(ListAPIView):
+    queryset = CustomUser.objects.all()
+    serializer_class = UserSerializer
+    permission_classes = [IsAuthenticated]
+
+#------------------------------------------------------------------------------------------------------------------------------
+class CategoryView(ListCreateAPIView):
+    queryset = Category.objects.all()
+    serializer_class = CategorySerializer
+    permission_classes = [IsAuthenticated]
+
+    
+class CategoryDetailView(RetrieveUpdateDestroyAPIView):
+    queryset = Category.objects.all()
+    serializer_class = CategorySerializer
+    permission_classes = [IsAuthenticated]
+
+#---------------------------------------------------------------------------------------------------
+
+class IncomeView(ListCreateAPIView):
+    serializer_class = IncomeSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return Income.objects.filter(user=self.request.user)
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
+
+class IncomeDetailView(RetrieveUpdateDestroyAPIView):
+    queryset = Income.objects.all()
+    serializer_class = IncomeSerializer
+    permission_classes = [IsAuthenticated]   
+
+#---------------------------------------------------------------------------------------------------         
+
+class ExpenseView(ListCreateAPIView):
+    serializer_class = ExpenseSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return Expense.objects.filter(user=self.request.user)
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)  
+
+class ExpenseDetailView(RetrieveUpdateDestroyAPIView):
+    queryset = Expense.objects.all()
+    serializer_class = ExpenseSerializer
+    permission_classes = [IsAuthenticated]                             
