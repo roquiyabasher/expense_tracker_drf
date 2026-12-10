@@ -10,5 +10,5 @@ urlpatterns = [
     path('income/<int:pk>/',IncomeDetailView.as_view(),),
     path('expense/',ExpenseView.as_view(),),
     path('expense/<int:pk>/',ExpenseDetailView.as_view(),),
-
+    path('logout/',logout.as_view(),),
 ]

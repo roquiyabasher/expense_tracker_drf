@@ -5,7 +5,7 @@ from .models import *
 from .serializers import *
 from rest_framework.permissions import IsAuthenticated
 from django.contrib.auth.models import User
-from django.contrib.auth import authenticate, login
+from django.contrib.auth import authenticate, login 
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.generics import ListAPIView, ListCreateAPIView, RetrieveUpdateDestroyAPIView
 
@@ -50,6 +50,18 @@ class getUser(ListAPIView):
     queryset = CustomUser.objects.all()
     serializer_class = UserSerializer
     permission_classes = [IsAuthenticated]
+
+class logout(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        try:
+            refresh_token = request.data.get('refresh')
+            token = RefreshToken(refresh_token)
+            token.blacklist()
+            return Response("Logout successful")
+        except Exception as e:
+            return Response("Invalid token or token already blacklisted")    
 
 #------------------------------------------------------------------------------------------------------------------------------
 class CategoryView(ListCreateAPIView):
