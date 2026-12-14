@@ -17,13 +17,16 @@ class Registration(APIView):
         email=request.data.get('email')
         username=request.data.get('username')
         password=request.data.get('password')
+        city=request.data.get('city')
+        phone_number=request.data.get('phone_number')
         CustomUser.objects.create_user(
         first_name=firstname,
         last_name=lastname,
         email=email,
         username=username,
         password=password,
-        
+        city=city,
+        phone_number=phone_number
         )
         return Response("user created")
 
@@ -49,7 +52,7 @@ class Login(APIView):
 class getUser(ListAPIView):
     queryset = CustomUser.objects.all()
     serializer_class = UserSerializer
-    permission_classes = [IsAuthenticated]
+    
 
 class logout(APIView):
     permission_classes = [IsAuthenticated]
@@ -88,9 +91,11 @@ class IncomeView(ListCreateAPIView):
         serializer.save(user=self.request.user)
 
 class IncomeDetailView(RetrieveUpdateDestroyAPIView):
-    queryset = Income.objects.all()
     serializer_class = IncomeSerializer
     permission_classes = [IsAuthenticated]   
+
+    def get_queryset(self):
+       return Income.objects.filter(user=self.request.user)
 
 #---------------------------------------------------------------------------------------------------         
 
@@ -105,6 +110,7 @@ class ExpenseView(ListCreateAPIView):
         serializer.save(user=self.request.user)  
 
 class ExpenseDetailView(RetrieveUpdateDestroyAPIView):
-    queryset = Expense.objects.all()
+    def get_queryset(self):
+        return Expense.objects.filter(user=self.request.user)
     serializer_class = ExpenseSerializer
     permission_classes = [IsAuthenticated]                             
