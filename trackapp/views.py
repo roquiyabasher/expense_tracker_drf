@@ -1,9 +1,11 @@
 
+from ast import Is
+
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from .models import *
 from .serializers import *
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated,IsAdminUser
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login 
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -50,8 +52,10 @@ class Login(APIView):
             return Response("invalid credentials")  
 
 class getUser(ListAPIView):
+    permission_classes = [IsAdminUser]
     queryset = CustomUser.objects.all()
     serializer_class = UserSerializer
+
     
 
 class logout(APIView):
@@ -113,4 +117,20 @@ class ExpenseDetailView(RetrieveUpdateDestroyAPIView):
     def get_queryset(self):
         return Expense.objects.filter(user=self.request.user)
     serializer_class = ExpenseSerializer
-    permission_classes = [IsAuthenticated]                             
+    permission_classes = [IsAuthenticated]   
+
+class UserTotalexpense(APIView):
+    def get(self, request):
+        totalincome= Income.objects.filter(user=self.request.user)
+        inctotal=0
+        for i in totalincome:
+            inctotal=i.amount+inctotal
+        totalexpense=Expense.objects.filter(user=self.request.user)
+        extotal=0
+        for i in totalexpense:
+            extotal=i.amount+extotal
+        remainBalance=inctotal-extotal        
+        return Response({"totalincome":inctotal,"totalexpense":extotal,"remainingBalance":float(remainBalance)})
+    
+                        
+
